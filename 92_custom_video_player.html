@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Video Player</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+        body {
+            background-color: #1e272e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .player-container {
+            width: 700px;
+            max-width: 90%;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .controls {
+            background: rgba(47, 54, 64, 0.9);
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-top: 1px solid #353b48;
+        }
+
+        .btn {
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .btn:hover { color: #fbc531; }
+        
+        #playBtn { width: 30px; } /* Prevent jumping width */
+
+        .progress-bar {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time {
+            color: #dcdde1;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Input Range Styles */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 5px;
+            cursor: pointer;
+            background: #718093;
+            border-radius: 5px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #fbc531;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px; 
+            box-shadow: 0 0 10px rgba(251, 197, 49, 0.5);
+        }
+
+        .volume-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 120px;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="player-container">
+        <!-- Sample public video -->
+        <video class="video" id="video" src="https://www.w3schools.com/html/mov_bbb.mp4" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217"></video>
+        
+        <div class="controls">
+            <button class="btn" id="playBtn">▶</button>
+            <button class="btn" id="stopBtn">⏹</button>
+            
+            <div class="progress-bar">
+                <span class="time" id="timestamp">00:00</span>
+                <input type="range" id="progress" class="progress" min="0" max="100" value="0">
+                <span class="time" id="dur">00:00</span>
+            </div>
+
+            <div class="volume-group">
+                <span style="color:#fff; font-size:1rem;">🔊</span>
+                <input type="range" id="volumeInput" min="0" max="1" step="0.1" value="1">
+            </div>
+            
+            <button class="btn" id="fsBtn">⛶</button>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const progress = document.getElementById('progress');
+        const timestamp = document.getElementById('timestamp');
+        const dur = document.getElementById('dur');
+        const volumeInput = document.getElementById('volumeInput');
+        const fsBtn = document.getElementById('fsBtn');
+
+        // Play / Pause
+        function toggleVideoStatus() {
+            if (video.paused) {
+                video.play();
+                playBtn.innerText = '⏸';
+            } else {
+                video.pause();
+                playBtn.innerText = '▶';
+            }
+        }
+
+        // Stop video
+        function stopVideo() {
+            video.currentTime = 0;
+            video.pause();
+            playBtn.innerText = '▶';
+        }
+
+        // Update progress & timestamp
+        function updateProgress() {
+            progress.value = (video.currentTime / video.duration) * 100;
+
+            // Get minutes
+            let mins = Math.floor(video.currentTime / 60);
+            if(mins < 10) mins = '0' + String(mins);
+
+            // Get seconds
+            let secs = Math.floor(video.currentTime % 60);
+            if(secs < 10) secs = '0' + String(secs);
+
+            timestamp.innerText = `${mins}:${secs}`;
+            
+            // Set max duration text
+            if(video.duration) {
+                let dMins = Math.floor(video.duration / 60);
+                if(dMins < 10) dMins = '0' + String(dMins);
+
+                let dSecs = Math.floor(video.duration % 60);
+                if(dSecs < 10) dSecs = '0' + String(dSecs);
+                dur.innerText = `${dMins}:${dSecs}`;
+            }
+        }
+
+        // Set video time to progress
+        function setVideoProgress() {
+            video.currentTime = (+progress.value * video.duration) / 100;
+        }
+        
+        function setVolume() {
+            video.volume = volumeInput.value;
+        }
+        
+        function toggleFullScreen() {
+             if (video.requestFullscreen) {
+                 video.requestFullscreen();
+             } else if (video.webkitRequestFullscreen) { /* Safari */
+                 video.webkitRequestFullscreen();
+             } else if (video.msRequestFullscreen) { /* IE11 */
+                 video.msRequestFullscreen();
+             }
+        }
+
+        // Event listeners
+        video.addEventListener('click', toggleVideoStatus);
+        video.addEventListener('timeupdate', updateProgress);
+        video.addEventListener('ended', stopVideo);
+
+        playBtn.addEventListener('click', toggleVideoStatus);
+        stopBtn.addEventListener('click', stopVideo);
+        progress.addEventListener('input', setVideoProgress);
+        volumeInput.addEventListener('input', setVolume);
+        fsBtn.addEventListener('click', toggleFullScreen);
+    </script>
+</body>
+</html>
